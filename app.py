@@ -32,6 +32,61 @@ DEFAULT_MODEL_PATH = APP_DIR / "baseline_random_forest.joblib"
 st.set_page_config(page_title="Predict Oil Production", page_icon="🛢️", layout="wide")
 
 
+def add_site_chrome() -> None:
+    """Add shared responsive styling and the site's top navigation."""
+    st.markdown(
+        """
+        <style>
+        .block-container {max-width: 1200px; padding-top: 1.2rem; padding-bottom: 1.5rem;}
+        [data-testid="stHorizontalBlock"] {gap: 1rem;}
+        [data-testid="stColumn"] {min-width: 0 !important;}
+        .site-header {display:flex; align-items:center; justify-content:space-between; gap:1rem;
+            padding: .75rem 0 1rem; border-bottom: 1px solid rgba(128,128,128,.25); margin-bottom: 1.4rem;}
+        .site-brand {font-size:1.25rem; font-weight:700; color:inherit; text-decoration:none; white-space:nowrap;}
+        .site-nav {display:flex; flex-wrap:wrap; gap:.5rem;}
+        .site-nav a {padding:.5rem .8rem; border-radius:.6rem; text-decoration:none; color:inherit; font-weight:600;}
+        .site-nav a:hover {background:rgba(128,128,128,.16);}
+        .site-footer {display:flex; align-items:center; justify-content:space-between; gap:1rem;
+            border-top:1px solid rgba(128,128,128,.25); margin-top:2rem; padding:1rem 0;
+            color:rgba(128,128,128,.95); font-size:.9rem;}
+        .site-footer nav {display:flex; gap:1rem; flex-wrap:wrap;}
+        .site-footer a {color:inherit; text-decoration:none;}
+        @media (max-width: 768px) {
+          .block-container {padding: .7rem 1rem 1rem;}
+          [data-testid="stHorizontalBlock"] {flex-direction:column !important; gap:.25rem !important;}
+          [data-testid="stColumn"] {width:100% !important; flex:1 1 100% !important;}
+          .site-header,.site-footer {align-items:flex-start; flex-direction:column;}
+          .site-nav {width:100%;}
+          h1 {font-size:1.75rem !important; line-height:1.2 !important;}
+        }
+        </style>
+        <header class="site-header">
+          <a class="site-brand" href="?page=home">🛢️ ManyWells</a>
+          <nav class="site-nav" aria-label="Main navigation">
+            <a href="?page=home">Home</a>
+            <a href="?page=guide">User Guide</a>
+          </nav>
+        </header>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def add_site_footer() -> None:
+    st.markdown(
+        """
+        <footer class="site-footer">
+          <span>ManyWells · WOIL prediction project</span>
+          <nav aria-label="Footer navigation">
+            <a href="?page=home">Home</a>
+            <a href="?page=guide">User Guide</a>
+          </nav>
+        </footer>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def model_file() -> Path:
     configured = os.getenv("MODEL_PATH")
     if not configured:
@@ -76,7 +131,11 @@ def page_home(model, scaler):
         "the oil mass flow rate (WOIL) in kg/s. Values are scaled using the same "
         "training-set StandardScaler used by the project model."
     )
-    st.info("This is an educational estimate from simulated ManyWells data, not an operational well-control recommendation.")
+    st.info(
+        "ManyWells is a carefully designed simulation intended to reflect real-world well-production behavior. "
+        "This model estimates WOIL from patterns learned in that dataset; it is not a live measurement from a well. "
+        "Use for a specific field application requires validation against the relevant field data."
+    )
 
     with st.form("well_inputs"):
         st.subheader("Well input features")
@@ -122,39 +181,42 @@ def page_home(model, scaler):
             col.metric(f"Test {metric}", f"{test:.4f}" + ("" if metric == "R²" else " kg/s"))
     st.caption("Testing-set results are the most relevant project estimate of performance on unseen examples.")
 
-    metric_charts = st.columns(3)
-    for col, metric in zip(metric_charts, ["R²", "RMSE", "MAE"]):
-        chart = px.bar(
-            metrics, x="Dataset", y=metric, color="Dataset",
-            title=metric, color_discrete_map={"Training": "#59B7A8", "Testing": "#326C79"},
-        )
-        chart.update_layout(showlegend=False, margin=dict(t=45, b=5), yaxis_title=metric)
-        col.plotly_chart(chart, width="stretch")
-
     st.markdown("#### What do these scores mean?")
     st.markdown(
-        "- **R² (coefficient of determination):** the share of variation in WOIL that the model explains. 1 is a perfect fit; a value closer to 1 is better.\n"
-        "- **RMSE (root mean squared error):** a typical prediction-error size in kg/s, with larger errors penalized more. Lower is better.\n"
-        "- **MAE (mean absolute error):** the average absolute difference between predicted and measured WOIL, in kg/s. Lower is better."
+        "- **R² (coefficient of determination):** compares the model with predicting the test-set mean for every well. "
+        "1 means perfect predictions, 0 means no improvement over that mean-only baseline, and a negative value is worse.\n"
+        "- **RMSE (root mean squared error):** the square root of the average squared prediction errors. It is in WOIL units (kg/s), "
+        "and large errors affect it more strongly. Lower is better.\n"
+        "- **MAE (mean absolute error):** the average absolute difference between predicted and actual WOIL. "
+        "It is also in kg/s, so it describes the average size of the errors in the target's units. Lower is better."
     )
 
     importance = pd.read_csv(ASSETS_DIR / "feature_importance.csv").sort_values("Importance")
     fig = px.bar(importance, x="Importance", y="Feature", orientation="h", title="Random Forest feature importance")
     fig.update_layout(xaxis_title="Relative importance", yaxis_title="Input feature", margin=dict(l=10, r=10, t=55, b=10))
     st.plotly_chart(fig, width="stretch")
-    st.caption("Feature importance shows how much the fitted forest used each input to reduce prediction error. It does not show causation.")
+    st.caption(
+        "Each bar is that input's relative contribution to the Random Forest's split-based importance score; "
+        "longer bars mean the fitted trees relied on that feature more when reducing prediction error. "
+        "This score gives neither the direction of the relationship nor proof that a feature causes WOIL to change."
+    )
 
+    st.markdown("#### Actual values compared with model predictions")
+    st.write(
+        "Each dot represents one of 500 wells held out from training. Its horizontal position is the measured WOIL "
+        "and its vertical position is the model's prediction. The dashed diagonal marks perfect agreement; dots "
+        "closer to it have smaller prediction errors."
+    )
     sample = pd.read_csv(ASSETS_DIR / "test_prediction_sample.csv")
     scatter = px.scatter(
         sample, x="Actual WOIL (kg/s)", y="Predicted WOIL (kg/s)",
-        title="Actual vs predicted WOIL · 500 held-out examples",
+        title="Held-out test wells: actual vs predicted WOIL",
         opacity=0.55,
     )
     upper = float(max(sample.max().max(), 1))
     scatter.add_shape(type="line", x0=0, y0=0, x1=upper, y1=upper, line=dict(color="#B54B43", dash="dash"))
     scatter.update_layout(margin=dict(t=55, b=10))
     st.plotly_chart(scatter, width="stretch")
-    st.caption("Points close to the diagonal line have predictions close to the held-out actual values.")
 
 
 def page_guide():
@@ -171,10 +233,12 @@ def page_guide():
     st.subheader("Understanding the performance metrics")
     metrics = pd.read_csv(ASSETS_DIR / "performance.csv").set_index("Dataset")
     st.dataframe(metrics.style.format({"R²": "{:.6f}", "RMSE": "{:.6f}", "MAE": "{:.6f}"}), width="stretch")
-    st.markdown("**R²:** measures how much of the target variation is explained by the model; values closer to 1 indicate a better fit. **RMSE:** measures error in kg/s and gives extra weight to larger misses. **MAE:** the average absolute prediction error in kg/s. For both error metrics, lower is better. Testing scores are reported on data held out from training and are the better guide to unseen cases. The difference between training and testing scores can also reveal overfitting; here the testing scores are slightly weaker, as expected.")
+    st.markdown("**R²:** compares predictions with a baseline that always predicts the testing-set mean: 1 is perfect, 0 matches the baseline, and a negative result is worse. **RMSE:** square root of the mean of squared prediction errors; because it is in kg/s like WOIL, its value is an error size in target units and larger misses weigh more. **MAE:** mean of the absolute prediction errors, also in kg/s. Lower RMSE and MAE indicate smaller errors. Testing scores are calculated on rows held out from training and are the more relevant project estimate for unseen rows; a gap between training and testing results can indicate overfitting.")
+    st.subheader("Reading the evaluation charts")
+    st.markdown("**Feature importance:** bar length represents each input's relative split-based importance in this fitted forest. It does not provide a positive or negative effect and does not establish causation.\n\n**Actual vs predicted:** each dot is one held-out test example. The horizontal axis is actual WOIL, the vertical axis is predicted WOIL, and the dashed diagonal is where a perfect prediction would fall. Dots closer to the line have smaller errors.")
     st.subheader("Dataset and acknowledgements")
     st.markdown(f"Dataset: [ManyWells on Hugging Face]({DATASET_URL}). The dataset is licensed CC BY-NC 4.0; this student project is educational and non-commercial. Please retain attribution when sharing.\n\nWith thanks to **Mr. A. H. Jamil** and **Mr. M. Zubair**.")
-    st.caption("The model was trained on simulated data. Predictions should be interpreted within the dataset’s feature ranges and the assumptions of the project.")
+    st.caption("ManyWells is a carefully designed simulation intended to reflect real-world well-production behavior. This app estimates from that dataset; it does not display a live measurement. Field-specific use requires validation against the relevant field data.")
 
 
 # Published feature ranges from the referenced ManyWells NSCL-1 dataset, with representative defaults.
@@ -188,9 +252,8 @@ LIMITS = {
 
 
 def main():
-    with st.sidebar:
-        st.title("🛢️ ManyWells")
-        page = st.radio("Navigate", ["Home", "User Guide"], label_visibility="collapsed")
+    add_site_chrome()
+    page = str(st.query_params.get("page", "home")).lower()
     try:
         model, scaler = load_assets()
     except Exception as exc:
@@ -198,10 +261,13 @@ def main():
         st.code(str(exc))
         st.markdown("See the project README for the setup and deployment instructions.")
         st.stop()
-    if page == "Home":
+    if page not in {"home", "guide"}:
+        page = "home"
+    if page == "home":
         page_home(model, scaler)
     else:
         page_guide()
+    add_site_footer()
 
 
 if __name__ == "__main__":
