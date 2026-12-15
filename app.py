@@ -38,31 +38,40 @@ def add_site_chrome() -> None:
     st.markdown(
         """
         <style>
-        .block-container {max-width: 1200px; padding-top: 1.2rem; padding-bottom: 1.5rem;}
+        .block-container {max-width: 1200px; padding-top: .35rem; padding-bottom: 1.5rem;}
         [data-testid="stHorizontalBlock"] {gap: 1rem;}
         [data-testid="stColumn"] {min-width: 0 !important;}
         .site-header {position:sticky; top:0; z-index:1000; background:var(--background-color);
             display:flex; align-items:center; justify-content:space-between; gap:1rem;
-            padding: .75rem 0 1rem; border-bottom: 1px solid rgba(128,128,128,.25); margin-bottom: 1.4rem;}
+            padding: .55rem 0; border-bottom: 1px solid rgba(128,128,128,.25); margin-bottom: 1rem;}
         .site-brand {font-size:1.25rem; font-weight:700; color:inherit; text-decoration:none; white-space:nowrap;}
         .site-nav {display:flex; flex-wrap:wrap; gap:.5rem;}
         .site-nav a {padding:.5rem .8rem; border-radius:.6rem; text-decoration:none; color:inherit; font-weight:600;}
         .site-nav a:hover {background:rgba(128,128,128,.16);}
         .feature-label {display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:0;}
-        .feature-info {display:inline-flex; align-items:center; justify-content:center; width:1.15rem; height:1.15rem;
+        .feature-info {position:relative; display:inline-flex; align-items:center; justify-content:center; width:1.15rem; height:1.15rem;
             border:1px solid #438b89; border-radius:50%; color:#286866; font-size:.78rem; font-weight:700;
-            line-height:1; cursor:help; flex:none;}
+            line-height:1; cursor:help; flex:none; outline:none;}
         .feature-info:focus {outline:2px solid #438b89; outline-offset:2px;}
+        .feature-info .feature-tooltip {display:none; position:absolute; left:50%; top:calc(100% + .55rem); transform:translateX(-50%);
+            width:min(290px, 76vw); padding:.7rem .8rem; border-radius:.55rem; background:#18343a; color:white;
+            box-shadow:0 6px 22px rgba(0,0,0,.2); font-size:.9rem; font-weight:400; line-height:1.4;
+            white-space:normal; text-align:left; z-index:2000;}
+        .feature-info:hover .feature-tooltip,.feature-info:focus .feature-tooltip {display:block;}
         .site-footer {display:flex; align-items:center; justify-content:space-between; gap:1rem;
             border-top:1px solid rgba(128,128,128,.25); margin-top:2rem; padding:1rem 0;
             color:rgba(128,128,128,.95); font-size:.9rem;}
+        .footer-right {display:flex; align-items:flex-end; flex-direction:column; gap:.45rem;}
         .site-footer nav {display:flex; gap:1rem; flex-wrap:wrap;}
         .site-footer a {color:inherit; text-decoration:none;}
+        .footer-thanks {font-size:.82rem; text-align:right;}
         @media (max-width: 768px) {
-          .block-container {padding: .7rem 1rem 1rem;}
+          .block-container {padding: .2rem 1rem 1rem;}
           [data-testid="stHorizontalBlock"] {flex-direction:column !important; gap:.25rem !important;}
           [data-testid="stColumn"] {width:100% !important; flex:1 1 100% !important;}
           .site-header,.site-footer {align-items:flex-start; flex-direction:column;}
+          .footer-right {align-items:flex-start;}
+          .footer-thanks {text-align:left;}
           .site-nav {width:100%;}
           h1 {font-size:1.75rem !important; line-height:1.2 !important;}
         }
@@ -79,15 +88,22 @@ def add_site_chrome() -> None:
     )
 
 
-def add_site_footer() -> None:
+def add_site_footer(show_thanks: bool = False) -> None:
+    thank_you = (
+        '<span class="footer-thanks">Thank you to champs Mr. M. Zubair and Mr. AH Jamil.</span>'
+        if show_thanks else ""
+    )
     st.markdown(
-        """
+        f"""
         <footer class="site-footer">
           <span>ManyWells · WOIL prediction project</span>
-          <nav aria-label="Footer navigation">
-            <a href="?page=home">Home</a>
-            <a href="?page=guide">User Guide</a>
-          </nav>
+          <div class="footer-right">
+            <nav aria-label="Footer navigation">
+              <a href="?page=home">Home</a>
+              <a href="?page=guide">User Guide</a>
+            </nav>
+            {thank_you}
+          </div>
         </footer>
         """,
         unsafe_allow_html=True,
@@ -157,8 +173,8 @@ def page_home(model, scaler):
                     tooltip = html_lib.escape(f"{full_name} · {description}", quote=True)
                     st.markdown(
                         f'<div class="feature-label"><strong>{feature}</strong> · {full_name} ({unit}) '
-                        f'<span class="feature-info" title="{tooltip}" tabindex="0" '
-                        f'aria-label="{tooltip}">i</span></div>',
+                        f'<span class="feature-info" tabindex="0" role="button" aria-label="About {feature}">i'
+                        f'<span class="feature-tooltip" role="tooltip">{tooltip}</span></span></div>',
                         unsafe_allow_html=True,
                     )
                     values[feature] = st.number_input(
@@ -276,7 +292,7 @@ def main():
         page_home(model, scaler)
     else:
         page_guide()
-    add_site_footer()
+    add_site_footer(show_thanks=(page == "home"))
 
 
 if __name__ == "__main__":
