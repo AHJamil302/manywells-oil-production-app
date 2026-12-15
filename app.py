@@ -40,7 +40,8 @@ def add_site_chrome() -> None:
         .block-container {max-width: 1200px; padding-top: 1.2rem; padding-bottom: 1.5rem;}
         [data-testid="stHorizontalBlock"] {gap: 1rem;}
         [data-testid="stColumn"] {min-width: 0 !important;}
-        .site-header {display:flex; align-items:center; justify-content:space-between; gap:1rem;
+        .site-header {position:sticky; top:0; z-index:1000; background:var(--background-color);
+            display:flex; align-items:center; justify-content:space-between; gap:1rem;
             padding: .75rem 0 1rem; border-bottom: 1px solid rgba(128,128,128,.25); margin-bottom: 1.4rem;}
         .site-brand {font-size:1.25rem; font-weight:700; color:inherit; text-decoration:none; white-space:nowrap;}
         .site-nav {display:flex; flex-wrap:wrap; gap:.5rem;}
@@ -149,8 +150,9 @@ def page_home(model, scaler):
                 with col:
                     label_col, info_col = st.columns([0.91, 0.09], vertical_alignment="center")
                     label_col.markdown(f"**{feature}** · {full_name} ({unit})")
+                    label_col.caption(description)
                     with info_col.popover("ⓘ", help=f"About {feature}"):
-                        st.markdown(f"**{full_name}**  \nUnit: {unit}  \n\n{description}")
+                        st.markdown(f"**{full_name}**  \nUnit: {unit}")
                         st.caption(f"Dataset range: {lo:g} to {hi:g}")
                     values[feature] = st.number_input(
                         f"{feature} value", min_value=float(lo), max_value=float(hi),
@@ -178,17 +180,17 @@ def page_home(model, scaler):
     for col, metric in zip(metric_cols, ["R²", "RMSE", "MAE"]):
         with col:
             test = metrics.loc[metrics["Dataset"] == "Testing", metric].iloc[0]
-            col.metric(f"Test {metric}", f"{test:.4f}" + ("" if metric == "R²" else " kg/s"))
+            col.metric(f"Test {metric}", f"{test:.4f}")
     st.caption("Testing-set results are the most relevant project estimate of performance on unseen examples.")
 
     st.markdown("#### What do these scores mean?")
     st.markdown(
-        "- **R² (coefficient of determination):** compares the model with predicting the test-set mean for every well. "
-        "1 means perfect predictions, 0 means no improvement over that mean-only baseline, and a negative value is worse.\n"
-        "- **RMSE (root mean squared error):** the square root of the average squared prediction errors. It is in WOIL units (kg/s), "
-        "and large errors affect it more strongly. Lower is better.\n"
-        "- **MAE (mean absolute error):** the average absolute difference between predicted and actual WOIL. "
-        "It is also in kg/s, so it describes the average size of the errors in the target's units. Lower is better."
+        "- **R² (coefficient of determination):** `1 − (sum of squared prediction errors ÷ sum of squared deviations from the actual mean)`. "
+        "It compares the model with predicting the test-set mean for every well: 1 is perfect, 0 matches that baseline, and a negative value is worse.\n"
+        "- **RMSE (root mean squared error):** `√[mean((actual − predicted)²)]`. It summarizes the typical size of prediction errors; "
+        "squaring makes larger misses count more. For this target, the result is interpreted in the target's kg/s scale. Lower is better.\n"
+        "- **MAE (mean absolute error):** `mean(|actual − predicted|)`. It is the average magnitude of the prediction errors, "
+        "without regard to whether predictions are too high or too low. For this target, the result is interpreted in the target's kg/s scale. Lower is better."
     )
 
     importance = pd.read_csv(ASSETS_DIR / "feature_importance.csv").sort_values("Importance")
@@ -233,7 +235,7 @@ def page_guide():
     st.subheader("Understanding the performance metrics")
     metrics = pd.read_csv(ASSETS_DIR / "performance.csv").set_index("Dataset")
     st.dataframe(metrics.style.format({"R²": "{:.6f}", "RMSE": "{:.6f}", "MAE": "{:.6f}"}), width="stretch")
-    st.markdown("**R²:** compares predictions with a baseline that always predicts the testing-set mean: 1 is perfect, 0 matches the baseline, and a negative result is worse. **RMSE:** square root of the mean of squared prediction errors; because it is in kg/s like WOIL, its value is an error size in target units and larger misses weigh more. **MAE:** mean of the absolute prediction errors, also in kg/s. Lower RMSE and MAE indicate smaller errors. Testing scores are calculated on rows held out from training and are the more relevant project estimate for unseen rows; a gap between training and testing results can indicate overfitting.")
+    st.markdown("**R²:** `1 − (sum of squared prediction errors ÷ sum of squared deviations from the actual mean)`; 1 is perfect, 0 matches a mean-only baseline, and a negative value is worse. **RMSE:** `√[mean((actual − predicted)²)]`; squaring makes larger misses count more before taking the square root. **MAE:** `mean(|actual − predicted|)`; this averages the absolute prediction errors. RMSE and MAE are calculations whose result is interpreted on the target's scale. Lower error scores indicate smaller errors. Testing scores are calculated on rows held out from training and are the more relevant project estimate for unseen rows; a gap between training and testing results can indicate overfitting.")
     st.subheader("Reading the evaluation charts")
     st.markdown("**Feature importance:** bar length represents each input's relative split-based importance in this fitted forest. It does not provide a positive or negative effect and does not establish causation.\n\n**Actual vs predicted:** each dot is one held-out test example. The horizontal axis is actual WOIL, the vertical axis is predicted WOIL, and the dashed diagonal is where a perfect prediction would fall. Dots closer to the line have smaller errors.")
     st.subheader("Dataset and acknowledgements")
