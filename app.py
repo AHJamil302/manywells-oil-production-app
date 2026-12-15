@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import html as html_lib
 import os
 from pathlib import Path
 
@@ -47,6 +48,11 @@ def add_site_chrome() -> None:
         .site-nav {display:flex; flex-wrap:wrap; gap:.5rem;}
         .site-nav a {padding:.5rem .8rem; border-radius:.6rem; text-decoration:none; color:inherit; font-weight:600;}
         .site-nav a:hover {background:rgba(128,128,128,.16);}
+        .feature-label {display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:0;}
+        .feature-info {display:inline-flex; align-items:center; justify-content:center; width:1.15rem; height:1.15rem;
+            border:1px solid #438b89; border-radius:50%; color:#286866; font-size:.78rem; font-weight:700;
+            line-height:1; cursor:help; flex:none;}
+        .feature-info:focus {outline:2px solid #438b89; outline-offset:2px;}
         .site-footer {display:flex; align-items:center; justify-content:space-between; gap:1rem;
             border-top:1px solid rgba(128,128,128,.25); margin-top:2rem; padding:1rem 0;
             color:rgba(128,128,128,.95); font-size:.9rem;}
@@ -148,12 +154,13 @@ def page_home(model, scaler):
                 full_name, unit, description = FEATURE_DETAILS[feature]
                 lo, hi, default = LIMITS[feature]
                 with col:
-                    label_col, info_col = st.columns([0.91, 0.09], vertical_alignment="center")
-                    label_col.markdown(f"**{feature}** · {full_name} ({unit})")
-                    label_col.caption(description)
-                    with info_col.popover("ⓘ", help=f"About {feature}"):
-                        st.markdown(f"**{full_name}**  \nUnit: {unit}")
-                        st.caption(f"Dataset range: {lo:g} to {hi:g}")
+                    tooltip = html_lib.escape(f"{full_name} · {description}", quote=True)
+                    st.markdown(
+                        f'<div class="feature-label"><strong>{feature}</strong> · {full_name} ({unit}) '
+                        f'<span class="feature-info" title="{tooltip}" tabindex="0" '
+                        f'aria-label="{tooltip}">i</span></div>',
+                        unsafe_allow_html=True,
+                    )
                     values[feature] = st.number_input(
                         f"{feature} value", min_value=float(lo), max_value=float(hi),
                         value=float(default), step=float((hi - lo) / 100 or 0.01),
@@ -239,7 +246,7 @@ def page_guide():
     st.subheader("Reading the evaluation charts")
     st.markdown("**Feature importance:** bar length represents each input's relative split-based importance in this fitted forest. It does not provide a positive or negative effect and does not establish causation.\n\n**Actual vs predicted:** each dot is one held-out test example. The horizontal axis is actual WOIL, the vertical axis is predicted WOIL, and the dashed diagonal is where a perfect prediction would fall. Dots closer to the line have smaller errors.")
     st.subheader("Dataset and acknowledgements")
-    st.markdown(f"Dataset: [ManyWells on Hugging Face]({DATASET_URL}). The dataset is licensed CC BY-NC 4.0; this student project is educational and non-commercial. Please retain attribution when sharing.\n\nWith thanks to **Mr. A. H. Jamil** and **Mr. M. Zubair**.")
+    st.markdown(f"Dataset: [ManyWells on Hugging Face]({DATASET_URL}). The dataset is licensed CC BY-NC 4.0; this student project is non-commercial. Please retain attribution when sharing.\n\nThanks to our champions, **Mr. A. H. Jamil** and **Mr. M. Zubair**.")
     st.caption("ManyWells is a carefully designed simulation intended to reflect real-world well-production behavior. This app estimates from that dataset; it does not display a live measurement. Field-specific use requires validation against the relevant field data.")
 
 
