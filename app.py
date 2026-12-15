@@ -30,7 +30,7 @@ FEATURE_DETAILS = {
 DATASET_URL = "https://huggingface.co/datasets/solution-seeker-as/manywells"
 DEFAULT_MODEL_PATH = APP_DIR / "baseline_random_forest.joblib"
 
-st.set_page_config(page_title="Predict Oil Production", page_icon="🛢️", layout="wide")
+st.set_page_config(page_title="Predict Oil Production", page_icon="⛽", layout="wide")
 
 
 def add_site_chrome() -> None:
@@ -38,16 +38,21 @@ def add_site_chrome() -> None:
     st.markdown(
         """
         <style>
-        .block-container {max-width: 1200px; padding-top: .35rem; padding-bottom: 1.5rem;}
+        .block-container {max-width: 1200px; padding-top: 2.4rem; padding-bottom: 1.5rem;}
+        [data-testid="stAppViewBlockContainer"] {padding-top: 2.4rem !important;}
         [data-testid="stHorizontalBlock"] {gap: 1rem;}
         [data-testid="stColumn"] {min-width: 0 !important;}
-        .site-header {position:sticky; top:0; z-index:1000; background:var(--background-color);
+        .site-header {position:relative; z-index:1000; background:#173B35; color:#FFF8E8;
             display:flex; align-items:center; justify-content:space-between; gap:1rem;
-            padding: .55rem 0; border-bottom: 1px solid rgba(128,128,128,.25); margin-bottom: 1rem;}
-        .site-brand {font-size:1.25rem; font-weight:700; color:inherit; text-decoration:none; white-space:nowrap;}
+            padding: .8rem 1rem; border-radius:.8rem; margin: 0 0 1.25rem; box-shadow:0 4px 16px rgba(24,45,38,.12);}
+        .site-brand {display:flex; align-items:center; gap:.7rem; font-size:1.25rem; font-weight:700; color:inherit; text-decoration:none; white-space:nowrap;}
+        .site-brand img {width:2.2rem; height:2.2rem; object-fit:contain;}
         .site-nav {display:flex; flex-wrap:wrap; gap:.5rem;}
-        .site-nav a {padding:.5rem .8rem; border-radius:.6rem; text-decoration:none; color:inherit; font-weight:600;}
-        .site-nav a:hover {background:rgba(128,128,128,.16);}
+        .site-nav a {padding:.55rem .9rem; border-radius:.6rem; text-decoration:none; color:#FFF8E8; font-weight:600;}
+        .site-nav a:hover {background:#C9783D; color:#fff;}
+        [data-testid="stForm"] {border:1px solid #D8CBB5; border-radius:1rem; padding:1.2rem; background:#FBF8F1;}
+        [data-testid="stFormSubmitButton"] button, [data-testid="stBaseButton-primary"] {background:#C9783D; border-color:#C9783D; color:white;}
+        [data-testid="stMetric"] {background:#F3E9D6; border:1px solid #E5D4B5; padding:1rem; border-radius:.8rem;}
         .feature-label {display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:0;}
         .feature-info {position:relative; display:inline-flex; align-items:center; justify-content:center; width:1.15rem; height:1.15rem;
             border:1px solid #438b89; border-radius:50%; color:#286866; font-size:.78rem; font-weight:700;
@@ -59,14 +64,14 @@ def add_site_chrome() -> None:
             white-space:normal; text-align:left; z-index:2000;}
         .feature-info:hover .feature-tooltip,.feature-info:focus .feature-tooltip {display:block;}
         .site-footer {display:flex; align-items:center; justify-content:space-between; gap:1rem;
-            border-top:1px solid rgba(128,128,128,.25); margin-top:2rem; padding:1rem 0;
-            color:rgba(128,128,128,.95); font-size:.9rem;}
+            border-top:1px solid #D8CBB5; margin-top:2rem; padding:1rem 0; color:#52655B; font-size:.9rem;}
         .footer-right {display:flex; align-items:flex-end; flex-direction:column; gap:.45rem;}
         .site-footer nav {display:flex; gap:1rem; flex-wrap:wrap;}
         .site-footer a {color:inherit; text-decoration:none;}
         .footer-thanks {font-size:.82rem; text-align:right;}
         @media (max-width: 768px) {
-          .block-container {padding: .2rem 1rem 1rem;}
+          .block-container {padding: 2rem 1rem 1rem;}
+          [data-testid="stAppViewBlockContainer"] {padding-top:2rem !important;}
           [data-testid="stHorizontalBlock"] {flex-direction:column !important; gap:.25rem !important;}
           [data-testid="stColumn"] {width:100% !important; flex:1 1 100% !important;}
           .site-header,.site-footer {align-items:flex-start; flex-direction:column;}
@@ -77,7 +82,7 @@ def add_site_chrome() -> None:
         }
         </style>
         <header class="site-header">
-          <a class="site-brand" href="?page=home">🛢️ ManyWells</a>
+          <a class="site-brand" href="?page=home"><img src="https://cdn.jsdelivr.net/gh/lucide-icons/lucide@main/icons/fuel.svg" alt="" />ManyWells</a>
           <nav class="site-nav" aria-label="Main navigation">
             <a href="?page=home">Home</a>
             <a href="?page=guide">User Guide</a>
