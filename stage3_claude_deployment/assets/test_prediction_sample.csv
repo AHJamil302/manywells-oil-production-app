@@ -1,4 +1,3 @@
-Warning: fs was declared with const; use let for reassignable variables.
 Actual WOIL (kg/s),Predicted WOIL (kg/s)
 11.43384455541166,11.604921327201104
 1.3727253852781711,1.4928362809870597
