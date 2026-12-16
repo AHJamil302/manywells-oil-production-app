@@ -39,14 +39,14 @@ def add_site_chrome() -> None:
         """
         <style>
         .block-container {max-width: 1200px; padding-top: 1.25rem; padding-bottom: 1.5rem;}
-        [data-testid="stAppViewBlockContainer"] {padding-top: 1.25rem !important;}
+        [data-testid="stAppViewBlockContainer"] {padding-top: 2rem !important;}
         [data-testid="stHorizontalBlock"] {gap: 1rem;}
         [data-testid="stColumn"] {min-width: 0 !important;}
-        .site-header {background:#173B35; color:#FFF8E8; padding:.55rem .9rem; border-radius:.8rem;
-            margin:0 0 1.25rem; box-shadow:0 4px 16px rgba(24,45,38,.12);}
-        .site-header [data-testid="stButton"] button {border:0; background:transparent; color:#FFF8E8;}
-        .site-header [data-testid="stButton"] button:hover {background:#C9783D; color:white;}
-        .site-header [data-testid="stImage"] {display:flex; align-items:center;}
+        .st-key-site_header {background:#173B35; color:#FFF8E8; padding:.65rem .9rem; border-radius:.8rem;
+            margin:2rem 0 1.25rem !important; box-shadow:0 4px 16px rgba(24,45,38,.12); overflow:visible !important;}
+        .st-key-site_header [data-testid="stButton"] button {border:0; background:transparent; color:#FFF8E8;}
+        .st-key-site_header [data-testid="stButton"] button:hover {background:#C9783D; color:white;}
+        .st-key-site_header [data-testid="stImage"] {display:flex; align-items:center;}
         [data-testid="stForm"] {border:1px solid #D8CBB5; border-radius:1rem; padding:1.2rem; background:#FBF8F1;}
         [data-testid="stFormSubmitButton"] button, [data-testid="stBaseButton-primary"] {background:#C9783D; border-color:#C9783D; color:white;}
         [data-testid="stMetric"] {background:#F3E9D6; border:1px solid #E5D4B5; padding:1rem; border-radius:.8rem;}
@@ -68,7 +68,8 @@ def add_site_chrome() -> None:
         .footer-thanks {font-size:.82rem; text-align:right;}
         @media (max-width: 768px) {
           .block-container {padding: 1rem 1rem 1rem;}
-          [data-testid="stAppViewBlockContainer"] {padding-top:1rem !important;}
+          [data-testid="stAppViewBlockContainer"] {padding-top:1.25rem !important;}
+          .st-key-site_header {margin-top:1.75rem !important;}
           [data-testid="stHorizontalBlock"] {flex-direction:column !important; gap:.25rem !important;}
           [data-testid="stColumn"] {width:100% !important; flex:1 1 100% !important;}
           .site-footer {align-items:flex-start; flex-direction:column;}
@@ -79,13 +80,6 @@ def add_site_chrome() -> None:
         </style>
         """,
         unsafe_allow_html=True,
-    )
-
-
-def add_site_footer(show_thanks: bool = False) -> None:
-    thank_you = (
-        '<span class="footer-thanks">Thank you to champs Mr. M. Zubair and Mr. AH Jamil.</span>'
-        if show_thanks else ""
     )
 
 
@@ -104,21 +98,19 @@ def render_header() -> str:
         with guide_col:
             st.button("User Guide", key="nav_guide", on_click=lambda: st.session_state.update(page_nav="User Guide"), width="stretch")
     return "home" if st.session_state.page_nav == "Home" else "guide"
-    st.markdown(
-        f"""
-        <footer class="site-footer">
-          <span>ManyWells · WOIL prediction project</span>
-          <div class="footer-right">
-            <nav aria-label="Footer navigation">
-              <a href="?page=home">Home</a>
-              <a href="?page=guide">User Guide</a>
-            </nav>
-            {thank_you}
-          </div>
-        </footer>
-        """,
-        unsafe_allow_html=True,
-    )
+
+
+def render_footer(show_thanks: bool = False) -> None:
+    with st.container(key="site_footer"):
+        st.divider()
+        left_col, right_col = st.columns([3, 1])
+        with left_col:
+            st.caption("ManyWells · WOIL prediction project")
+        with right_col:
+            st.button("Home", key="footer_home", on_click=lambda: st.session_state.update(page_nav="Home"), width="stretch")
+            st.button("User Guide", key="footer_guide", on_click=lambda: st.session_state.update(page_nav="User Guide"), width="stretch")
+            if show_thanks:
+                st.caption("Thank you to champs Mr. M. Zubair and Mr. AH Jamil.")
 
 
 def model_file() -> Path:
@@ -296,12 +288,13 @@ def main():
         st.error("The app could not load its baseline model or preprocessing asset.")
         st.code(str(exc))
         st.markdown("See the project README for the setup and deployment instructions.")
+        render_footer(show_thanks=(page == "home"))
         st.stop()
     if page == "home":
         page_home(model, scaler)
     else:
         page_guide()
-    add_site_footer(show_thanks=(page == "home"))
+    render_footer(show_thanks=(page == "home"))
 
 
 if __name__ == "__main__":
