@@ -1,4 +1,3 @@
-Warning: fs was declared with const; use let for reassignable variables.
 Feature,Importance
 CHK,0.015598157799648524
 PBH,0.06019517095842885
