@@ -203,8 +203,8 @@ def home() -> None:
 def analysis(values: dict) -> None:
     st.header("Engineering analysis")
     perf = pd.read_csv(ASSETS / "performance.csv").set_index("Dataset")
-    for col, m, unit in zip(st.columns(3), ["R²", "RMSE", "MAE"], ["", " kg/s", " kg/s"]):
-        col.metric(f"Test {m}", f"{perf.loc['Testing', m]:.3f}{unit}")
+    for col, m in zip(st.columns(3), ["R²", "RMSE", "MAE"]):
+        col.metric(f"Test {m}", f"{perf.loc['Testing', m]:.3f}")
 
     sample = pd.read_csv(ASSETS / "test_prediction_sample.csv")
     actual, pred = "Actual WOIL (kg/s)", "Predicted WOIL (kg/s)"
@@ -255,9 +255,17 @@ def analysis(values: dict) -> None:
                     "It does not show direction or cause, and related inputs can share credit.")
 
     with st.expander("What do R², RMSE and MAE mean?"):
-        st.markdown("**R²** is the share of variation in oil rate that the model explains (1 is perfect).\n\n"
-                    "**RMSE** is the root of the average squared error, so large misses count more.\n\n"
-                    "**MAE** is the average size of the error. RMSE and MAE are in kg/s; lower is better.")
+        st.markdown(
+            "**R² (Coefficient of Determination):** A scale-free goodness-of-fit score where higher is better "
+            "(1 = exact fit, 0 = no better than predicting the mean, negative = worse than the mean). "
+            "It never drops when you add more features—even useless ones—so check **Adjusted R²** when comparing "
+            "models with different feature counts.\n\n"
+            "**MAE (Mean Absolute Error):** The average absolute difference (|actual − predicted|). Lower is better. "
+            "It treats errors linearly and stays in the target's units.\n\n"
+            "**RMSE (Root Mean Squared Error):** The square root of MSE "
+            "(sqrt(mean((actual − predicted)²))). Lower is better. Because errors are squared before averaging, "
+            "large errors or outliers raise RMSE more than MAE; RMSE is always greater than or equal to MAE."
+        )
 
 
 def guide() -> None:
