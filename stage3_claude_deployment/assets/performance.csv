@@ -1,0 +1,4 @@
+Warning: fs was declared with const; use let for reassignable variables.
+Dataset,R²,RMSE,MAE
+Training,0.993217,0.500939,0.262754
+Testing,0.985768,0.724797,0.376605
