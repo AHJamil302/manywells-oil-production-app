@@ -281,6 +281,31 @@ def guide() -> None:
         "- **Models compared:** multiple linear, polynomial, support vector and Random Forest regression. Random Forest was chosen.\n"
         "- **Settings:** 100 trees, maximum depth 20, minimum leaf size 2, max_samples 0.7, random state 42.")
     st.dataframe(pd.read_csv(ASSETS / "performance.csv"), hide_index=True, width="stretch")
+    st.header("Algorithm comparison")
+    comparison = pd.DataFrame({
+        "Model": [
+            "Random Forest",
+            "Polynomial Regression",
+            "Multiple Linear Regression",
+            "Support Vector Regression",
+        ],
+        "R² Score": [0.985768, 0.724954, 0.634731, -0.748682],
+        "RMSE (kg/s)": [0.724797, 3.186346, 3.671950, 8.034255],
+        "MAE (kg/s)": [0.376605, 2.112027, 2.568500, 5.917914],
+    })
+    st.dataframe(
+        comparison.style.format({
+            "R² Score": "{:.6f}",
+            "RMSE (kg/s)": "{:.6f}",
+            "MAE (kg/s)": "{:.6f}",
+        }),
+        hide_index=True,
+        width="stretch",
+    )
+    st.caption(
+        "Scores are from the held-out test set. Higher R² and lower RMSE/MAE indicate better "
+        "performance. Random Forest performed best among the compared algorithms."
+    )
     st.header("Dataset citation")
     st.markdown(f"We gratefully acknowledge Solution Seeker AS for the [ManyWells dataset]({DATASET_URL}), "
                 "licensed CC BY-NC 4.0. This is a non-commercial student project.")
