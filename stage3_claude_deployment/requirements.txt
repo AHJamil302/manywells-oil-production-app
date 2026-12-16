@@ -1,0 +1,8 @@
+Warning: fs was declared with const; use let for reassignable variables.
+streamlit>=1.33
+pandas
+numpy
+plotly
+joblib
+huggingface_hub
+scikit-learn==1.9.1
