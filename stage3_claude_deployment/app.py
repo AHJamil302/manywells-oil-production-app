@@ -202,7 +202,7 @@ def home() -> None:
 
 def analysis(values: dict) -> None:
     st.header("Engineering analysis")
-    perf = pd.read_csv(ASSETS / "performance.csv", encoding="utf-8-sig").set_index("Dataset")
+    perf = pd.read_csv(ASSETS / "performance.csv").set_index("Dataset")
     for col, m, unit in zip(st.columns(3), ["R²", "RMSE", "MAE"], ["", " kg/s", " kg/s"]):
         col.metric(f"Test {m}", f"{perf.loc['Testing', m]:.3f}{unit}")
 
