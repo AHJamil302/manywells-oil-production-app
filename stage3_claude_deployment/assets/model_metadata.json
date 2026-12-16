@@ -1,0 +1,23 @@
+Warning: fs was declared with const; use let for reassignable variables.
+{
+  "features": [
+    "CHK",
+    "PBH",
+    "PWH",
+    "PDC",
+    "TBH",
+    "TWH",
+    "WGL",
+    "FGAS",
+    "FOIL",
+    "FWAT"
+  ],
+  "target": "WOIL",
+  "target_unit": "kg/s",
+  "training_rows": 800000,
+  "test_rows": 200000,
+  "scaler_fit": "train_test_split(test_size=0.2, random_state=42), fit on training features only",
+  "scaler_match_max_abs_error": 4.440892098500626e-16,
+  "baseline_model_bytes": 1417941825,
+  "sklearn_version": "1.9.1"
+}
