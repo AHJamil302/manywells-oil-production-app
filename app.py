@@ -38,18 +38,15 @@ def add_site_chrome() -> None:
     st.markdown(
         """
         <style>
-        .block-container {max-width: 1200px; padding-top: 2.4rem; padding-bottom: 1.5rem;}
-        [data-testid="stAppViewBlockContainer"] {padding-top: 2.4rem !important;}
+        .block-container {max-width: 1200px; padding-top: 1.25rem; padding-bottom: 1.5rem;}
+        [data-testid="stAppViewBlockContainer"] {padding-top: 1.25rem !important;}
         [data-testid="stHorizontalBlock"] {gap: 1rem;}
         [data-testid="stColumn"] {min-width: 0 !important;}
-        .site-header {position:relative; z-index:1000; background:#173B35; color:#FFF8E8;
-            display:flex; align-items:center; justify-content:space-between; gap:1rem;
-            padding: .8rem 1rem; border-radius:.8rem; margin: 0 0 1.25rem; box-shadow:0 4px 16px rgba(24,45,38,.12);}
-        .site-brand {display:flex; align-items:center; gap:.7rem; font-size:1.25rem; font-weight:700; color:inherit; text-decoration:none; white-space:nowrap;}
-        .site-brand img {width:2.2rem; height:2.2rem; object-fit:contain;}
-        .site-nav {display:flex; flex-wrap:wrap; gap:.5rem;}
-        .site-nav a {padding:.55rem .9rem; border-radius:.6rem; text-decoration:none; color:#FFF8E8; font-weight:600;}
-        .site-nav a:hover {background:#C9783D; color:#fff;}
+        .site-header {background:#173B35; color:#FFF8E8; padding:.55rem .9rem; border-radius:.8rem;
+            margin:0 0 1.25rem; box-shadow:0 4px 16px rgba(24,45,38,.12);}
+        .site-header [data-testid="stButton"] button {border:0; background:transparent; color:#FFF8E8;}
+        .site-header [data-testid="stButton"] button:hover {background:#C9783D; color:white;}
+        .site-header [data-testid="stImage"] {display:flex; align-items:center;}
         [data-testid="stForm"] {border:1px solid #D8CBB5; border-radius:1rem; padding:1.2rem; background:#FBF8F1;}
         [data-testid="stFormSubmitButton"] button, [data-testid="stBaseButton-primary"] {background:#C9783D; border-color:#C9783D; color:white;}
         [data-testid="stMetric"] {background:#F3E9D6; border:1px solid #E5D4B5; padding:1rem; border-radius:.8rem;}
@@ -70,24 +67,16 @@ def add_site_chrome() -> None:
         .site-footer a {color:inherit; text-decoration:none;}
         .footer-thanks {font-size:.82rem; text-align:right;}
         @media (max-width: 768px) {
-          .block-container {padding: 2rem 1rem 1rem;}
-          [data-testid="stAppViewBlockContainer"] {padding-top:2rem !important;}
+          .block-container {padding: 1rem 1rem 1rem;}
+          [data-testid="stAppViewBlockContainer"] {padding-top:1rem !important;}
           [data-testid="stHorizontalBlock"] {flex-direction:column !important; gap:.25rem !important;}
           [data-testid="stColumn"] {width:100% !important; flex:1 1 100% !important;}
-          .site-header,.site-footer {align-items:flex-start; flex-direction:column;}
+          .site-footer {align-items:flex-start; flex-direction:column;}
           .footer-right {align-items:flex-start;}
           .footer-thanks {text-align:left;}
-          .site-nav {width:100%;}
           h1 {font-size:1.75rem !important; line-height:1.2 !important;}
         }
         </style>
-        <header class="site-header">
-          <a class="site-brand" href="?page=home"><img src="https://cdn.jsdelivr.net/gh/lucide-icons/lucide@main/icons/fuel.svg" alt="" />ManyWells</a>
-          <nav class="site-nav" aria-label="Main navigation">
-            <a href="?page=home">Home</a>
-            <a href="?page=guide">User Guide</a>
-          </nav>
-        </header>
         """,
         unsafe_allow_html=True,
     )
@@ -98,6 +87,23 @@ def add_site_footer(show_thanks: bool = False) -> None:
         '<span class="footer-thanks">Thank you to champs Mr. M. Zubair and Mr. AH Jamil.</span>'
         if show_thanks else ""
     )
+
+
+def render_header() -> str:
+    """Render in-app navigation without changing the browser page or URL."""
+    if "page_nav" not in st.session_state:
+        st.session_state.page_nav = "Home"
+    with st.container(key="site_header"):
+        logo_col, brand_col, home_col, guide_col = st.columns([0.45, 4.5, 1, 1])
+        with logo_col:
+            st.image("https://cdn.jsdelivr.net/gh/lucide-icons/lucide@main/icons/fuel.svg", width=36)
+        with brand_col:
+            st.button("ManyWells", key="brand_home", on_click=lambda: st.session_state.update(page_nav="Home"))
+        with home_col:
+            st.button("Home", key="nav_home", on_click=lambda: st.session_state.update(page_nav="Home"), width="stretch")
+        with guide_col:
+            st.button("User Guide", key="nav_guide", on_click=lambda: st.session_state.update(page_nav="User Guide"), width="stretch")
+    return "home" if st.session_state.page_nav == "Home" else "guide"
     st.markdown(
         f"""
         <footer class="site-footer">
@@ -283,7 +289,7 @@ LIMITS = {
 
 def main():
     add_site_chrome()
-    page = str(st.query_params.get("page", "home")).lower()
+    page = render_header()
     try:
         model, scaler = load_assets()
     except Exception as exc:
@@ -291,8 +297,6 @@ def main():
         st.code(str(exc))
         st.markdown("See the project README for the setup and deployment instructions.")
         st.stop()
-    if page not in {"home", "guide"}:
-        page = "home"
     if page == "home":
         page_home(model, scaler)
     else:
